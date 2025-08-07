@@ -1,0 +1,10 @@
+Flask
+Flask-SocketIO
+python-socketio
+google-generativeai
+requests
+simple-websocket
+gevent
+waitress
+sarvamai
+python-dotenv

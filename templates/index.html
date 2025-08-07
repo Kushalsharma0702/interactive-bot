@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAKHI - Your Intelligent Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        .brand-font { font-family: 'JetBrains Mono', monospace; }
+        .text-silver { color: #e2e8f0; }
+        
+        /* Premium Black Theme Enhancements */
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid rgba(169, 169, 169, 0.2);
+        }
+        
+        .floating-shadow {
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8), 0 15px 35px rgba(0, 0, 0, 0.6);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(169, 169, 169, 0.2);
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border-color: #e2e8f0;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .glass-effect {
+                margin: 1rem;
+                border-radius: 1.5rem;
+            }
+            
+            .brand-font {
+                font-size: 2rem;
+            }
+            
+            .chat-container {
+                height: 50vh;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .glass-effect {
+                margin: 0.5rem;
+                border-radius: 1rem;
+            }
+            
+            .brand-font {
+                font-size: 1.75rem;
+            }
+            
+            .chat-container {
+                height: 40vh;
+            }
+        }
+        
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-end;
+        }
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        .chat-message.bot {
+            justify-content: flex-start;
+        }
+        .message-bubble {
+            max-width: 70%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            position: relative;
+            word-wrap: break-word;
+            font-size: 15px;
+            line-height: 1.5;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .message-bubble.user {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            color: #f8fafc;
+            border: 1px solid rgba(169, 169, 169, 0.3);
+            border-bottom-right-radius: 6px;
+        }
+        .message-bubble.bot {
+            background: rgba(0, 0, 0, 0.9);
+            color: #e2e8f0;
+            border: 1px solid rgba(169, 169, 169, 0.2);
+            border-bottom-left-radius: 6px;
+        }
+        .message-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .message-avatar.user {
+            background: linear-gradient(135deg, #000000 0%, #2a2a2a 100%);
+            border: 1px solid rgba(169, 169, 169, 0.4);
+        }
+        .message-avatar.bot {
+            background: rgba(0, 0, 0, 0.8);
+            color: #e2e8f0;
+            border: 1px solid rgba(169, 169, 169, 0.3);
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 16px;
+        }
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(169, 169, 169, 0.2);
+            border-radius: 20px;
+            border-bottom-left-radius: 6px;
+        }
+        .typing-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Modal for Voice Interaction */
+        .voice-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(20px);
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            display: none; /* Initially hidden */
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        .voice-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #e2e8f0;
+            border: 1px solid rgba(169, 169, 169, 0.3);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .voice-modal-close:hover {
+            background: rgba(0, 0, 0, 0.9);
+            border-color: #e2e8f0;
+        }
+
+        /* Voice Button and Animations in Modal */
+        .record-button-container-modal {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .record-button-modal {
+            position: relative;
+            z-index: 10;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #000000 0%, #2a2a2a 100%);
+            color: #f8fafc;
+            border: 2px solid rgba(169, 169, 169, 0.4);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        .record-button-modal:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            border-color: #e2e8f0;
+        }
+        .record-button-modal.recording {
+            animation: pulse-ring 1.5s cubic-bezier(0.2, 0, 0, 0.8) infinite;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-color: #ef4444;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            100% { box-shadow: 0 0 0 50px rgba(239, 68, 68, 0); }
+        }
+
+        #audio-ball-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 2;
+            display: block;
+            width: 250px;
+            height: 250px;
+        }
+        
+        .spinner {
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-black min-h-screen text-slate-100">
+    <div class="fixed inset-0 opacity-10">
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 25% 25%, #333333 0%, transparent 50%), radial-gradient(circle at 75% 75%, #1a1a1a 0%, transparent 50%);"></div>
+    </div>
+    
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-2 sm:p-4">
+        <div class="max-w-4xl w-full glass-effect rounded-2xl sm:rounded-3xl floating-shadow overflow-hidden">
+            <!-- Main Header -->
+            <div class="bg-black text-white p-4 sm:p-6 md:p-8 text-center border-b border-gray-800">
+                <h1 class="brand-font text-3xl sm:text-4xl md:text-5xl font-bold mb-2 gradient-text">SAKHI</h1>
+                <p class="text-silver text-sm sm:text-base md:text-lg">Your Intelligent AI Assistant</p>
+                <div class="mt-3 sm:mt-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-black border border-gray-700 text-silver">
+                        <span class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
+                        Multi-Language Voice Bot
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Chat History -->
+            <div id="chatHistory" class="chat-container h-64 sm:h-80 md:h-96 overflow-y-auto p-4 sm:p-6 bg-black border-b border-gray-800">
+                <div class="text-center text-silver">
+                    <div class="inline-block mb-4">
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-gray-600 to-gray-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <span class="text-lg sm:text-2xl">🤖</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-semibold text-silver mb-2">Welcome! I'm SAKHI</h3>
+                        <p class="text-xs sm:text-sm text-gray-400">Your intelligent assistant ready to help in 10+ languages</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Controls Section -->
+            <div class="p-4 sm:p-6 md:p-8 bg-black">
+                <div id="status" class="text-silver text-sm sm:text-base md:text-lg mb-6 sm:mb-8 text-center font-medium">
+                    🟢 Ready • Press the voice button to talk with SAKHI or type your message
+                </div>
+
+                <!-- Main Input Controls -->
+                <div class="flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-6">
+                    <!-- Text Input -->
+                    <div class="flex-1 w-full max-w-2xl">
+                        <div class="flex bg-black rounded-xl shadow-xl overflow-hidden border border-gray-700">
+                            <input type="text" id="textInput" placeholder="Type your message to SAKHI..." 
+                                   class="flex-1 px-4 sm:px-6 py-3 sm:py-4 border-0 focus:outline-none focus:ring-2 focus:ring-gray-500 text-silver bg-black placeholder-gray-400">
+                            <button id="sendButton" class="px-6 sm:px-8 py-3 sm:py-4 bg-gray-800 text-silver hover:bg-gray-700 transition-all duration-300 font-medium border-l border-gray-700">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Voice Button -->
+                    <div class="relative">
+                        <button id="openVoiceModalButton" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-r from-gray-700 to-gray-600 text-silver flex items-center justify-center hover:from-gray-600 hover:to-gray-500 transition-all duration-300 shadow-xl border border-gray-600">
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <path d="M12 19.5v3.5"/>
+                                <path d="M8.5 23H15.5"/>
+                            </svg>
+                        </button>
+                        <span class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 text-xs text-gray-400 whitespace-nowrap">Voice Chat</span>
+                    </div>
+                </div>
+                
+                <div id="error-message" class="mt-6 sm:mt-8 text-red-400 font-medium hidden text-center p-4 bg-red-900 bg-opacity-30 rounded-lg border border-red-700"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="voiceModal" class="voice-modal">
+        <button id="closeVoiceModal" class="voice-modal-close">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+
+        <div class="record-button-container-modal">
+            <button id="recordButtonModal" class="record-button-modal relative flex items-center justify-center shadow-2xl z-10">
+                <svg id="mic-icon-modal" xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-white" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <path d="M12 19.5v3.5"/>
+                    <path d="M8.5 23H15.5"/>
+                </svg>
+                <div id="spinner-icon-modal" class="absolute h-16 w-16 border-4 border-white border-t-transparent rounded-full spinner hidden"></div>
+            </button>
+            <canvas id="audio-ball-modal" width="250" height="250"></canvas>
+        </div>
+        
+        <div id="voice-status" class="text-silver text-xl font-medium mt-4">
+            Press the mic and start talking...
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const openVoiceModalButton = document.getElementById('openVoiceModalButton');
+            const voiceModal = document.getElementById('voiceModal');
+            const closeVoiceModalButton = document.getElementById('closeVoiceModal');
+            const recordButtonModal = document.getElementById('recordButtonModal');
+            const statusDiv = document.getElementById('status');
+            const voiceStatusDiv = document.getElementById('voice-status');
+            const micIconModal = document.getElementById('mic-icon-modal');
+            const spinnerIconModal = document.getElementById('spinner-icon-modal');
+            const errorMessageDiv = document.getElementById('error-message');
+            const chatHistory = document.getElementById('chatHistory');
+            const textInput = document.getElementById('textInput');
+            const sendButton = document.getElementById('sendButton');
+            const audioBallModal = document.getElementById('audio-ball-modal');
+            const ballCtx = audioBallModal.getContext('2d');
+            
+            // Connect to the Socket.IO server
+            const socket = io.connect(location.protocol + '//' + document.domain + ':' + location.port);
+
+            let isRecording = false;
+            let mediaRecorder;
+            let audioChunks = [];
+            let audioStream = null;
+            let audioContext = null;
+            let analyser = null;
+            let animationId = null;
+            let dataArray, bufferLength;
+
+            // --- FLUID BALL ANIMATION ---
+            function drawFluidBall(amplitude = 0) {
+                const w = audioBallModal.width;
+                const h = audioBallModal.height;
+                ballCtx.clearRect(0, 0, w, h);
+
+                const baseRadius = 75;
+                const maxRadius = 90;
+                const minRadius = 60;
+                const radius = Math.max(minRadius, Math.min(maxRadius, baseRadius + amplitude * 40));
+
+                const time = Date.now() / 100;
+                
+                ballCtx.save();
+                ballCtx.shadowColor = "#667eea";
+                ballCtx.shadowBlur = 30;
+                ballCtx.globalAlpha = 0.4 + amplitude * 0.3;
+                
+                const grad = ballCtx.createRadialGradient(w/2, h/2, radius*0.2, w/2, h/2, radius);
+                grad.addColorStop(0, "#f8fafc");
+                grad.addColorStop(0.2, "#e2e8f0");
+                grad.addColorStop(0.4, "#cbd5e1");
+                grad.addColorStop(0.6, "#94a3b8");
+                grad.addColorStop(0.8, "#64748b");
+                grad.addColorStop(1, "#475569");
+
+                ballCtx.beginPath();
+                
+                const points = 128;
+                for (let i = 0; i <= points; i++) {
+                    const angle = (i / points) * 2 * Math.PI;
+                    
+                    const wave1 = Math.sin(angle * 6 + time * 0.03) * amplitude * 12;
+                    const wave2 = Math.sin(angle * 12 + time * 0.05) * amplitude * 6;
+                    const wave3 = Math.sin(angle * 24 + time * 0.08) * amplitude * 3;
+                    const voiceWave = Math.sin(angle * 3 + time * 0.1) * amplitude * 8;
+                    
+                    const totalWave = wave1 + wave2 + wave3 + voiceWave;
+                    const r = radius + totalWave;
+                    
+                    const x = w/2 + Math.cos(angle) * r;
+                    const y = h/2 + Math.sin(angle) * r;
+                    
+                    if (i === 0) ballCtx.moveTo(x, y);
+                    else ballCtx.lineTo(x, y);
+                }
+                
+                ballCtx.closePath();
+                ballCtx.fillStyle = grad;
+                ballCtx.fill();
+                
+                ballCtx.globalAlpha = 0.6;
+                const innerGrad = ballCtx.createRadialGradient(w/2-10, h/2-10, 0, w/2, h/2, radius*0.6);
+                innerGrad.addColorStop(0, "#f8fafc");
+                innerGrad.addColorStop(1, "transparent");
+                
+                ballCtx.beginPath();
+                ballCtx.arc(w/2, h/2, radius*0.4, 0, 2 * Math.PI);
+                ballCtx.fillStyle = innerGrad;
+                ballCtx.fill();
+                
+                ballCtx.restore();
+            }
+
+            function animateBall() {
+                if (!analyser) return;
+                analyser.getByteTimeDomainData(dataArray);
+                let sum = 0;
+                for (let i = 0; i < bufferLength; i++) {
+                    const v = (dataArray[i] - 128) / 128;
+                    sum += v * v;
+                }
+                const amplitude = Math.sqrt(sum / bufferLength);
+                drawFluidBall(amplitude);
+                animationId = requestAnimationFrame(animateBall);
+            }
+
+            function startBallAnimation() {
+                audioBallModal.style.display = "block";
+                animateBall();
+            }
+            function stopBallAnimation() {
+                cancelAnimationFrame(animationId);
+                drawFluidBall(0);
+            }
+
+            // --- MODAL FUNCTIONS ---
+            openVoiceModalButton.addEventListener('click', () => {
+                voiceModal.style.display = "flex";
+            });
+
+            closeVoiceModalButton.addEventListener('click', () => {
+                if (isRecording) {
+                    recordButtonModal.click();
+                }
+                voiceModal.style.display = "none";
+            });
+
+            // Check for microphone support
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusDiv.innerHTML = '<span class="text-yellow-400">●</span> Microphone not available • Text chat only';
+                openVoiceModalButton.disabled = true;
+                openVoiceModalButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            // --- CHAT FUNCTIONS ---
+            const addMessageToChat = (text, isUser, isVoice = false) => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${isUser ? 'user' : 'bot'}`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = `message-avatar ${isUser ? 'user' : 'bot'}`;
+                avatar.innerHTML = isUser ? 
+                    '<svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>' : 
+                    '<span class="text-xl">🤖</span>';
+                
+                const bubble = document.createElement('div');
+                bubble.className = `message-bubble ${isUser ? 'user' : 'bot'}`;
+                
+                const messageText = document.createElement('div');
+                messageText.textContent = text;
+                
+                const messageTime = document.createElement('div');
+                messageTime.className = 'message-time';
+                const now = new Date();
+                const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                const icon = isVoice ? '🎤' : '✍️';
+                messageTime.innerHTML = `<span class="opacity-60">${timeStr}</span> <span class="ml-1">${icon}</span>`;
+                
+                bubble.appendChild(messageText);
+                bubble.appendChild(messageTime);
+                
+                if (isUser) {
+                    messageDiv.appendChild(bubble);
+                    messageDiv.appendChild(avatar);
+                } else {
+                    messageDiv.appendChild(avatar);
+                    messageDiv.appendChild(bubble);
+                }
+                
+                chatHistory.appendChild(messageDiv);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                
+                const welcomeMessage = chatHistory.querySelector('.text-center.text-gray-500');
+                if (welcomeMessage) {
+                    welcomeMessage.remove();
+                }
+                
+                messageDiv.style.opacity = '0';
+                messageDiv.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    messageDiv.style.transition = 'all 0.3s ease';
+                    messageDiv.style.opacity = '1';
+                    messageDiv.style.transform = 'translateY(0)';
+                }, 10);
+            };
+            
+            const showTypingIndicator = () => {
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'typing-indicator';
+                typingDiv.id = 'typing-indicator';
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar bot';
+                avatar.innerHTML = '<span class="text-xl">🤖</span>';
+                
+                const dots = document.createElement('div');
+                dots.className = 'typing-dots';
+                for (let i = 0; i < 3; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'typing-dot';
+                    dots.appendChild(dot);
+                }
+                
+                typingDiv.appendChild(avatar);
+                typingDiv.appendChild(dots);
+                chatHistory.appendChild(typingDiv);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                
+                typingDiv.style.opacity = '0';
+                typingDiv.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    typingDiv.style.transition = 'all 0.3s ease';
+                    typingDiv.style.opacity = '1';
+                    typingDiv.style.transform = 'translateY(0)';
+                }, 10);
+            };
+            
+            const hideTypingIndicator = () => {
+                const typingIndicator = document.getElementById('typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            };
+
+            // --- UI UPDATE FUNCTIONS ---
+            const setStatus = (message) => {
+                statusDiv.innerHTML = message;
+                errorMessageDiv.classList.add('hidden');
+            };
+
+            const setVoiceModalStatus = (message) => {
+                voiceStatusDiv.innerHTML = message;
+                micIconModal.style.display = 'block';
+                spinnerIconModal.classList.add('hidden');
+                recordButtonModal.classList.remove('recording');
+            };
+
+            const setVoiceModalListening = () => {
+                voiceStatusDiv.innerHTML = '🎤 <span class="text-red-300 font-semibold">Recording...</span> Speak clearly now';
+                micIconModal.style.display = 'none';
+                spinnerIconModal.classList.remove('hidden');
+                recordButtonModal.classList.add('recording');
+                startBallAnimation();
+            };
+
+            const setError = (message) => {
+                errorMessageDiv.innerHTML = `<div class="flex items-center justify-center"><svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>${message}</div>`;
+                errorMessageDiv.classList.remove('hidden');
+                setStatus('🟡 Ready • Choose an option below to continue');
+                setVoiceModalStatus('Press the mic and start talking...');
+            };
+
+            const setProcessing = () => {
+                statusDiv.innerHTML = '🔄 <span class="text-indigo-500 font-semibold">Processing...</span> AI is analyzing your input';
+            };
+
+            // --- TEXT CHAT FUNCTIONS ---
+            const sendTextMessage = () => {
+                const text = textInput.value.trim();
+                if (!text) return;
+                
+                addMessageToChat(text, true, false);
+                textInput.value = '';
+                showTypingIndicator();
+                setStatus('💭 <span class="text-slate-600 font-semibold">Thinking...</span> AI is generating response');
+                
+                socket.emit('text_message', { text: text });
+            };
+            
+            sendButton.addEventListener('click', sendTextMessage);
+            textInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendTextMessage();
+                }
+            });
+
+            // --- RECORDING LOGIC (inside the modal) ---
+            recordButtonModal.addEventListener('click', async () => {
+                if (isRecording) {
+                    mediaRecorder.stop();
+                    isRecording = false;
+                    setProcessing();
+                    setVoiceModalStatus('Processing your voice...');
+                    if (audioContext) {
+                        audioContext.close();
+                        audioContext = null;
+                        analyser = null;
+                    }
+                    if (audioStream) {
+                        audioStream.getTracks().forEach(track => track.stop());
+                        audioStream = null;
+                    }
+                    stopBallAnimation();
+                } else {
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ 
+                            audio: {
+                                echoCancellation: true,
+                                noiseSuppression: true,
+                                autoGainControl: true,
+                                sampleRate: 16000,
+                                channelCount: 1
+                            }
+                        });
+                        audioStream = stream;
+                        
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const source = audioContext.createMediaStreamSource(stream);
+                        analyser = audioContext.createAnalyser();
+                        analyser.fftSize = 256;
+                        bufferLength = analyser.fftSize;
+                        dataArray = new Uint8Array(bufferLength);
+                        source.connect(analyser);
+
+                        let mimeType = 'audio/webm';
+                        if (!MediaRecorder.isTypeSupported(mimeType)) {
+                            mimeType = 'audio/webm;codecs=opus';
+                        }
+                        const options = mimeType ? { mimeType } : {};
+                        mediaRecorder = new MediaRecorder(stream, options);
+
+                        mediaRecorder.ondataavailable = event => {
+                            if (event.data.size > 0) {
+                                audioChunks.push(event.data);
+                            }
+                        };
+
+                        mediaRecorder.onstop = () => {
+                            stream.getTracks().forEach(track => track.stop());
+                            if (audioContext) {
+                                audioContext.close();
+                                audioContext = null;
+                                analyser = null;
+                            }
+                            stopBallAnimation();
+
+                            const audioBlob = new Blob(audioChunks, { type: mimeType || 'audio/webm' });
+                            audioChunks = [];
+                            
+                            if (audioBlob.size < 1000) {
+                                setError('Recording too short. Please speak for at least 1-2 seconds.');
+                                setVoiceModalStatus('Press the mic and start talking...');
+                                return;
+                            }
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                                const base64Audio = reader.result.split(',')[1];
+                                socket.emit('audio_stream', base64Audio);
+                            };
+                            reader.onerror = () => {
+                                setError('Failed to process audio. Please try again.');
+                                setVoiceModalStatus('Press the mic and start talking...');
+                            };
+                            reader.readAsDataURL(audioBlob);
+                        };
+
+                        mediaRecorder.onerror = (event) => {
+                            setError('Recording error: ' + event.error.name);
+                        };
+
+                        mediaRecorder.start(100);
+                        isRecording = true;
+                        setVoiceModalListening();
+                    } catch (err) {
+                        if (err.name === 'NotAllowedError') {
+                            setError('Microphone access denied. Please allow microphone access and try again.');
+                        } else if (err.name === 'NotFoundError') {
+                            setError('No microphone found. Please connect a microphone and try again.');
+                        } else {
+                            setError('Microphone error: ' + err.message);
+                        }
+                    }
+                }
+            });
+
+            // --- SOCKET EVENT HANDLERS ---
+            socket.on('connect', () => {
+                setStatus('🟢 <span class="text-green-500 font-semibold">Connected</span> • AI Assistant Pro is ready to help');
+            });
+
+            socket.on('status_update', (data) => {
+                setStatus(data.message);
+            });
+            
+            socket.on('transcription_received', (data) => {
+                hideTypingIndicator();
+                addMessageToChat(data.transcription, true, true);
+                showTypingIndicator();
+            });
+            
+            socket.on('bot_response', (data) => {
+                hideTypingIndicator();
+                addMessageToChat(data.response, false, false);
+                setVoiceModalStatus('Press the mic and start talking...');
+                setStatus('🟢 <span class="text-green-500 font-semibold">Ready</span> • Choose an option to continue');
+            });
+            
+            socket.on('audio_response', (audioData) => {
+                const audioBlob = new Blob([audioData], { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = new Audio(audioUrl);
+                setStatus('🔊 <span class="text-green-500 font-semibold">Playing response...</span> Listen to AI reply');
+                setVoiceModalStatus('Playing response...');
+                audio.play();
+                audio.onended = () => {
+                    setStatus('🟢 <span class="text-green-500 font-semibold">Ready</span> • Choose an option to continue');
+                    setVoiceModalStatus('Press the mic and start talking...');
+                    URL.revokeObjectURL(audioUrl);
+                };
+                audio.onerror = () => {
+                    setError('Failed to play audio response');
+                    setVoiceModalStatus('Press the mic and start talking...');
+                    URL.revokeObjectURL(audioUrl);
+                };
+            });
+
+            socket.on('error', (data) => {
+                hideTypingIndicator();
+                setError(data.message);
+            });
+        });
+    </script>
+</body>
+</html>
